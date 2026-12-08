@@ -13,6 +13,6 @@ export type CurrentUser = z.infer<typeof currentUserSchema>;
 const currentUserResponseSchema = z.object({ user: currentUserSchema });
 
 export const getCurrentUser = async (connection: MemosConnection): Promise<CurrentUser> => {
-  const { user } = await memosFetch(connection, "/api/v1/auth/me", currentUserResponseSchema);
+  const { user } = await memosFetch(connection, "/api/auth/me", currentUserResponseSchema);
   return user;
 };
