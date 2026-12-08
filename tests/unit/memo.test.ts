@@ -17,17 +17,17 @@ afterEach(() => {
 });
 
 describe("buildMemoFilter", () => {
-  it("returns undefined when there is nothing to filter", () => {
-    expect(buildMemoFilter({ searchText: "  " })).toBeUndefined();
+  it("excludes comments even when there is no search or creator filter", () => {
+    expect(buildMemoFilter({ searchText: "  " })).toBe("parent == null");
   });
 
   it("matches content and escapes quotes and backslashes", () => {
-    expect(buildMemoFilter({ searchText: 'say "hi" \\o/' })).toBe('content.contains("say \\"hi\\" \\\\o/")');
+    expect(buildMemoFilter({ searchText: 'say "hi" \\o/' })).toBe('parent == null && content.contains("say \\"hi\\" \\\\o/")');
   });
 
-  it("combines the creator and content conditions", () => {
+  it("combines the parent, creator and content conditions", () => {
     expect(buildMemoFilter({ searchText: "todo", creator: "users/7" })).toBe(
-      'creator == "users/7" && content.contains("todo")',
+      'parent == null && creator == "users/7" && content.contains("todo")',
     );
   });
 });
@@ -40,7 +40,7 @@ describe("listMemos", () => {
     const result = await listMemos(connection, { filter: 'content.contains("x")', pageToken: "p2", pageSize: 20 });
 
     const url = new URL(fetchMock.mock.calls[0]?.[0] as string);
-    expect(url.pathname).toBe("/api/v1/memos");
+    expect(url.pathname).toBe("/api/memos");
     expect(url.searchParams.get("filter")).toBe('content.contains("x")');
     expect(url.searchParams.get("pageToken")).toBe("p2");
     expect(url.searchParams.get("pageSize")).toBe("20");
@@ -62,7 +62,7 @@ describe("createMemo", () => {
     await createMemo(connection, { content: "hello", visibility: "PRIVATE" });
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe("https://memos.example.com/api/v1/memos");
+    expect(url).toBe("https://memos.example.com/api/memos");
     expect(init.method).toBe("POST");
     expect(JSON.parse(init.body as string)).toEqual({ content: "hello", visibility: "PRIVATE" });
     expect(init.headers).toMatchObject({ "Content-Type": "application/json" });
@@ -78,7 +78,7 @@ describe("updateMemo", () => {
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     const parsed = new URL(url);
-    expect(parsed.pathname).toBe("/api/v1/memos/abc");
+    expect(parsed.pathname).toBe("/api/memos/abc");
     expect(parsed.searchParams.get("updateMask")).toBe("content,visibility");
     expect(init.method).toBe("PATCH");
     expect(JSON.parse(init.body as string)).toEqual({ content: "edited", visibility: "PUBLIC" });

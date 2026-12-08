@@ -33,10 +33,12 @@ const quote = (value: string) => `"${value.replace(/\\/g, "\\\\").replace(/"/g, 
 export const buildMemoFilter = ({ searchText, creator }: { searchText: string; creator?: string }) => {
   const text = searchText.trim();
   const conditions = [
+    // ListMemos includes comments unless parent == null is passed.
+    "parent == null",
     creator == null ? null : `creator == ${quote(creator)}`,
     text === "" ? null : `content.contains(${quote(text)})`,
   ].filter((condition) => condition != null);
-  return conditions.length === 0 ? undefined : conditions.join(" && ");
+  return conditions.join(" && ");
 };
 
 type ListOptions = { filter?: string; pageToken?: string; pageSize?: number };
@@ -50,16 +52,16 @@ export const listMemos = (
   if (pageToken) params.set("pageToken", pageToken);
   if (filter) params.set("filter", filter);
   const query = params.size === 0 ? "" : `?${params}`;
-  return memosFetch(connection, `/api/v1/memos${query}`, listMemosResponseSchema);
+  return memosFetch(connection, `/api/memos${query}`, listMemosResponseSchema);
 };
 
 export type MemoDraft = { content: string; visibility: MemoVisibility };
 
 export const createMemo = (connection: MemosConnection, memo: MemoDraft) =>
-  memosFetch(connection, "/api/v1/memos", memoSchema, { method: "POST", body: memo });
+  memosFetch(connection, "/api/memos", memoSchema, { method: "POST", body: memo });
 
 export const updateMemo = (connection: MemosConnection, name: string, memo: MemoDraft) =>
-  memosFetch(connection, `/api/v1/${name}?updateMask=content,visibility`, memoSchema, {
+  memosFetch(connection, `/api/${name}?updateMask=content,visibility`, memoSchema, {
     method: "PATCH",
     body: memo,
   });
