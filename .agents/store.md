@@ -87,7 +87,7 @@ These are the rules it can't:
 ## Known review risks
 
 - **Setup Memos looks like a configuration command.** It isn't: it reads
-  preferences, calls `GET /api/v1/auth/me` and links to
+  preferences, calls `GET /api/auth/me` and links to
   `openExtensionPreferences`. Keep it that way, and keep the README saying so.
 - **Six commands share one service name.** Every subtitle currently repeats
   the title; `pnpm store-check` lists them. The fix is to remove them, not to

@@ -1,7 +1,7 @@
 # Architecture
 
 The Memos extension is a Raycast client talking to one Memos instance over its
-REST API (`/api/v1`). Each command is a single file at the top of `src/`, and
+REST API (`/api`). Each command is a single file at the top of `src/`, and
 everything that command needs — views, data hooks, HTTP calls, framework-light
 utilities — sits in four folders underneath it. This file explains what
 belongs in each and what each is allowed to import.
@@ -88,7 +88,7 @@ Two helpers turn raw preference strings into a usable connection:
 3. The hook calls `getMemosConnection` (`src/helpers/preferences.ts`), which
    normalizes `instanceUrl` and trims `accessToken`.
 4. The hook calls `getCurrentUser` (`src/api/auth.ts`), which calls
-   `memosFetch` (`src/api/client.ts`) for `GET /api/v1/auth/me` with an
+   `memosFetch` (`src/api/client.ts`) for `GET /api/auth/me` with an
    `Authorization: Bearer <token>` header.
 5. `memosFetch` parses the JSON body against a Zod schema for `{ user }`, and
    returns the inner `user` object typed as `CurrentUser`.
@@ -158,7 +158,7 @@ Worked example: adding a `search-memos` command that lists memos.
 "search-memos"`, a title, a description, `mode: "view"`.
 2. Add `src/api/memo.ts`: a Zod schema for a memo, a response schema, and
    `listMemos(connection: MemosConnection, …): Promise<Memo[]>` calling
-   `memosFetch` for `GET /api/v1/memos`.
+   `memosFetch` for `GET /api/memos`.
 3. Add `src/hooks/useMemos.ts`: wraps `listMemos` in `usePromise` (or
    `useCachedPromise`), turning errors into `errorMessage` the same way
    `useConnectionCheck` does.

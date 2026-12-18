@@ -16,11 +16,11 @@ describe("memosFetch", () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
     vi.stubGlobal("fetch", fetchMock);
 
-    const result = await memosFetch(connection, "/api/v1/ping", z.object({ ok: z.boolean() }));
+    const result = await memosFetch(connection, "/api/ping", z.object({ ok: z.boolean() }));
 
     expect(result).toEqual({ ok: true });
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://memos.example.com/api/v1/ping",
+      "https://memos.example.com/api/ping",
       expect.objectContaining({ headers: expect.objectContaining({ Authorization: "Bearer test-token" }) }),
     );
   });
@@ -28,7 +28,7 @@ describe("memosFetch", () => {
   it("throws a readable ApiError for HTTP failures", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({ message: "unauthenticated" }, 401)));
 
-    const request = memosFetch(connection, "/api/v1/ping", z.object({}));
+    const request = memosFetch(connection, "/api/ping", z.object({}));
 
     await expect(request).rejects.toBeInstanceOf(ApiError);
     await expect(request).rejects.toThrow("rejected the access token");
@@ -37,7 +37,7 @@ describe("memosFetch", () => {
   it("explains an unreachable instance instead of a transport error", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
 
-    await expect(memosFetch(connection, "/api/v1/ping", z.object({}))).rejects.toThrow(
+    await expect(memosFetch(connection, "/api/ping", z.object({}))).rejects.toThrow(
       "Couldn't reach https://memos.example.com. Check the instance URL and your network connection.",
     );
   });
@@ -45,7 +45,7 @@ describe("memosFetch", () => {
   it("explains a timed-out request instead of leaking a TimeoutError", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new DOMException("The operation timed out.", "TimeoutError")));
 
-    const request = memosFetch(connection, "/api/v1/ping", z.object({}));
+    const request = memosFetch(connection, "/api/ping", z.object({}));
 
     await expect(request).rejects.toBeInstanceOf(ApiError);
     await expect(request).rejects.toThrow(
@@ -57,10 +57,10 @@ describe("memosFetch", () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
     vi.stubGlobal("fetch", fetchMock);
 
-    await memosFetch(connection, "/api/v1/ping", z.object({ ok: z.boolean() }));
+    await memosFetch(connection, "/api/ping", z.object({ ok: z.boolean() }));
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "https://memos.example.com/api/v1/ping",
+      "https://memos.example.com/api/ping",
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
     expect(REQUEST_TIMEOUT_MS).toBe(10_000);
@@ -69,14 +69,14 @@ describe("memosFetch", () => {
   it("explains a response that doesn't match the expected shape", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html></html>", { status: 200 })));
 
-    await expect(memosFetch(connection, "/api/v1/ping", z.object({ ok: z.boolean() }))).rejects.toThrow(
+    await expect(memosFetch(connection, "/api/ping", z.object({ ok: z.boolean() }))).rejects.toThrow(
       "https://memos.example.com sent a response the extension doesn't recognize. Make sure the URL points at an up-to-date Memos instance.",
     );
   });
 });
 
 describe("getCurrentUser", () => {
-  it("reads the user from /api/v1/auth/me", async () => {
+  it("reads the user from /api/auth/me", async () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue(jsonResponse({ user: { name: "users/1", username: "steven", displayName: "Steven" } }));
@@ -87,6 +87,6 @@ describe("getCurrentUser", () => {
       username: "steven",
       displayName: "Steven",
     });
-    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://memos.example.com/api/v1/auth/me");
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("https://memos.example.com/api/auth/me");
   });
 });
